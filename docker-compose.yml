@@ -1,0 +1,10 @@
+services:
+  folder-bot:
+    build: .
+    container_name: tg-folder-links-bot
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
