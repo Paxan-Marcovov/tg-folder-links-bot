@@ -140,12 +140,12 @@ def folder_text(f: dict) -> list[str]:
     """Текст по одной папке, порезанный на сообщения до ~3800 символов."""
     rows = f["rows"]
     public = [r for r in rows if r["link"]]
-    head = (f"📂 <b>{html.escape(f['title'])}</b>\n"
+    head = (f"📂 <b>{html.escape(f['title'], quote=False)}</b>\n"
             f"Чатов: <b>{len(rows)}</b> · с открытой ссылкой: <b>{len(public)}</b>\n\n")
     lines = []
     for i, r in enumerate(rows, 1):
         icon = "📢" if r["kind"] == "канал" else "👥"
-        name = html.escape(r["title"]) or "без названия"
+        name = html.escape(r["title"], quote=False) or "без названия"
         lines.append(f"{i}. {icon} {name}\n" + (f"    {r['link']}" if r["link"] else "    🔒 <i>приватный, нет открытой ссылки</i>"))
     parts, cur = [], head
     for ln in lines:
@@ -224,7 +224,7 @@ async def cmd_status(m: Message):
     if await authorized():
         me = await client.get_me()
         name = " ".join(x for x in (me.first_name, me.last_name) if x)
-        await m.answer(f"✅ Аккаунт подключён: <b>{html.escape(name)}</b>" + (f" (@{me.username})" if me.username else "")
+        await m.answer(f"✅ Аккаунт подключён: <b>{html.escape(name, quote=False)}</b>" + (f" (@{me.username})" if me.username else "")
                        + f"\nВерсия бота: {VERSION}")
     else:
         await m.answer("❌ Аккаунт не подключён. Нажми /login")
@@ -293,7 +293,7 @@ async def cmd_login(m: Message):
 async def done_login(m: Message):
     me = await client.get_me()
     name = " ".join(x for x in (me.first_name, me.last_name) if x)
-    await m.answer(f"✅ Готово! Подключён аккаунт <b>{html.escape(name)}</b>. Теперь присылай ссылки на папки.")
+    await m.answer(f"✅ Готово! Подключён аккаунт <b>{html.escape(name, quote=False)}</b>. Теперь присылай ссылки на папки.")
 
 
 @dp.message(F.text, lambda m: login_state.get(m.from_user.id, {}).get("stage") == "password")
@@ -337,7 +337,7 @@ async def on_text(m: Message):
             folders.append(await read_folder(slug))
         except Exception as e:  # noqa: BLE001
             log.info("Папка %s: %s", slug, e)
-            fails.append(f"• <code>{html.escape(slug)}</code> — {html.escape(human_error(e))}")
+            fails.append(f"• <code>{html.escape(slug, quote=False)}</code> — {html.escape(human_error(e))}")
     try:
         await wait.delete()
     except Exception:
